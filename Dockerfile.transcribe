@@ -1,0 +1,12 @@
+# Gece metin çıkarma işçisi (transcribe_worker.py). Ayrı imaj: dav-web imajını büyütmemek için faster-whisper burada kurulur.
+# Uygulama ile aynı UID (33, www-data) ile çalışır; library.db ve outputs/ bu kullanıcıya göre izinlidir.
+FROM python:3.12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+# SQLite journal dosyası /app klasöründe oluşturulur; bu yüzden klasör 33'e ait olmalı (Dockerfile'daki gibi).
+RUN chown 33:33 /app
+COPY requirements-transcribe.txt .
+RUN pip install --no-cache-dir -r requirements-transcribe.txt
+COPY transcribe_worker.py .
+USER 33:33
+CMD ["python", "transcribe_worker.py"]

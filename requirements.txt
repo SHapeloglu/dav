@@ -1,2 +1,5 @@
 Flask==3.0.3
 gunicorn==22.0.0
+# Yerel çeviri (İngilizce→Türkçe): model models/translate altında; çalışma zamanında yalnızca bu iki paket gerekir.
+ctranslate2>=4.4,<5
+sentencepiece>=0.2,<0.3

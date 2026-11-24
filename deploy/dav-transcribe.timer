@@ -1,0 +1,10 @@
+[Unit]
+Description=DAV gece metin çıkarma zamanlayıcısı (her gece 01:00, Türkiye saati)
+
+[Timer]
+# Türkiye saati. Sunucu kapalıyken kaçan çalıştırma açılışta yapılır; işçi yine TRANSCRIBE_END saatinden sonra iş başlatmaz.
+OnCalendar=*-*-* 01:00:00 Europe/Istanbul
+Persistent=true
+
+[Install]
+WantedBy=timers.target

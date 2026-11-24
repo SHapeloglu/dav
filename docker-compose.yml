@@ -6,6 +6,9 @@ services:
     image: dav-web:latest
     container_name: dav-web
     restart: unless-stopped
+    # Saat dilimi: kayıt zamanları (kuyruk, başlangıç, bitiş) Türkiye saatiyle yazılır.
+    environment:
+      - TZ=Europe/Istanbul
     # Yalnız yerel erişim (127.0.0.1:8001). Dış erişim host nginx üzerinden olur ve basic auth ile korunur.
     ports: ["127.0.0.1:8001:8001"]
     # Yüklemeler, çıktılar ve SQLite kütüphane dosyası sunucudaki dosyalara bağlanır; konteyner silinse de veri kalır.
@@ -13,5 +16,32 @@ services:
       - ./uploads:/app/uploads
       - ./outputs:/app/outputs
       - ./library.db:/app/library.db
-    # Bellek üst sınırı 1 GB (video dönüştürme bellek kullanır).
+      # Çeviri modeli (salt okunur): models/translate/opus-en-tr
+      - ./models/translate:/models/translate:ro
+    # Bellek üst sınırı 1 GB (video dönüştürme ve çeviri modeli bellek kullanır; model ~230 MB).
     mem_limit: 1g
+
+  # Gece metin çıkarma işçisi. Yalnız 'transcribe' profiliyle çalışır (docker compose up ile başlamaz).
+  # Gece zamanlayıcısı (deploy/dav-transcribe.timer) çalıştırır: docker compose --profile transcribe run --rm transcribe
+  # dav-web ile aynı kuyruk tablosunu (library.db) kullanır; AutoSleep listesinde değildir.
+  transcribe:
+    build:
+      context: .
+      dockerfile: Dockerfile.transcribe
+    image: dav-transcribe:latest
+    profiles: ["transcribe"]
+    restart: "no"
+    environment:
+      - TZ=Europe/Istanbul
+      - TRANSCRIBE_END=07:00
+      - WHISPER_MODEL=small
+      - WHISPER_MODEL_DIR=/models
+      # Hugging Face önbelleği yazılabilir klasörde olmalı (uid 33'ün ev dizini yazılamaz).
+      - HF_HOME=/models/hf
+    volumes:
+      - ./uploads:/app/uploads
+      - ./outputs:/app/outputs
+      - ./library.db:/app/library.db
+      - ./models:/models
+    # Model belleği ve ses işleme için 3 GB. Gece çalıştığı için gündüz dav-web'in kaynaklarını etkilemez.
+    mem_limit: 3g

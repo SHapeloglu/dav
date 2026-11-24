@@ -45,6 +45,84 @@
       <input type="search" id="lib-search" class="lib-search" placeholder="Videolarda ara…" aria-label="Videolarda ara">
 
       <!-- Akordiyon: üç bölüm başlığa tıklanınca açılır. Varsayılan kapalı; açık/kapalı durum app.js tarafından hatırlanır. -->
+      <!-- Ezber listeleri: kelime listeleri, düzenleme, CSV dışa/içe aktarım. Varsayılan kapalı; açılınca yüklenir. -->
+      <details id="acc-vocab" class="acc vocab-panel">
+        <summary class="acc-head">
+          <span class="acc-chev" aria-hidden="true"></span>
+          <span class="acc-title">Ezber listeleri</span>
+          <span class="sec-count" id="sec-count-vocab"></span>
+        </summary>
+        <div class="acc-body">
+          <div class="acc-tools vocab-tools">
+            <select id="vocab-list-select" class="sort-select" aria-label="Ezber listesi seç"></select>
+            <button type="button" id="vocab-new-btn">+ Yeni liste</button>
+            <button type="button" id="vocab-delete-btn" class="danger">Listeyi sil</button>
+            <a id="vocab-export" class="vocab-link" href="#" download>⬇ CSV indir</a>
+            <label class="vocab-import">Seslendirme hızı
+              <select id="tts-rate" class="sort-select" aria-label="Seslendirme hızı">
+                <option value="0.7">Yavaş</option>
+                <option value="0.9">Normal</option>
+                <option value="1.1">Hızlı</option>
+              </select>
+            </label>
+            <label class="vocab-import">Ses
+              <select id="tts-voice" class="sort-select" aria-label="Seslendirme sesi"></select>
+            </label>
+            <label class="vocab-import">CSV içe aktar
+              <input type="file" id="vocab-import-input" accept=".csv,text/csv" aria-label="CSV dosyası seç">
+            </label>
+          </div>
+          <div class="vocab-table-wrap">
+            <table class="words-table vocab-table">
+              <thead>
+                <tr><th>İngilizce</th><th>Türkçe</th><th>Örnek cümle</th><th>Ö.C.Çevirisi</th><th></th></tr>
+              </thead>
+              <tbody id="vocab-items-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <!-- Metinler: tamamlanmış metin işleri. Her biri için .txt, .srt ve .mp3 (ses) indirilir. Varsayılan kapalı; açılınca yüklenir. -->
+      <details id="acc-transcripts" class="acc transcripts-panel">
+        <summary class="acc-head">
+          <span class="acc-chev" aria-hidden="true"></span>
+          <span class="acc-title">Metinler</span>
+          <span class="sec-count" id="sec-count-transcripts"></span>
+        </summary>
+        <div class="acc-body">
+          <div class="acc-tools">
+            <input type="search" id="transcripts-search" class="lib-search" placeholder="Video adında ara…" aria-label="Metinlerde ara">
+          </div>
+          <div class="vocab-table-wrap">
+            <table class="words-table transcripts-table">
+              <thead>
+                <tr><th>Video</th><th>Hazır olma</th><th>İndir</th></tr>
+              </thead>
+              <tbody id="transcripts-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <!-- Metne dökme işleri: kuyruk, durum, sonraki gece çalışması ve iptal. Varsayılan kapalı; açılınca yüklenir. -->
+      <details id="acc-jobs" class="acc jobs-panel">
+        <summary class="acc-head">
+          <span class="acc-chev" aria-hidden="true"></span>
+          <span class="acc-title">Metin işleri</span>
+          <span class="sec-count" id="sec-count-jobs"></span>
+        </summary>
+        <div class="acc-body">
+          <div class="acc-tools">
+            <p class="hint" id="jobs-next"></p>
+            <button type="button" id="jobs-refresh-btn">Yenile</button>
+          </div>
+          <div id="jobs-list" class="jobs-list">
+            <p class="hint empty-msg">Henüz metne dökme işi yok.</p>
+          </div>
+        </div>
+      </details>
+
       <details id="acc-playlist" class="acc" data-acc="playlist">
         <summary class="acc-head">
           <span class="acc-chev" aria-hidden="true"></span>
@@ -60,6 +138,10 @@
               <button type="button" id="pl-new-btn">+ Yeni liste</button>
               <button type="button" id="pl-rename-btn">Adını değiştir</button>
               <button type="button" id="pl-delete-btn" class="danger">Listeyi sil</button>
+              <div class="pl-view-toggle" role="group" aria-label="Liste görünümü">
+                <button type="button" id="pl-view-list" class="pl-view-btn" aria-pressed="true" title="Liste görünümü" aria-label="Liste görünümü">☰</button>
+                <button type="button" id="pl-view-card" class="pl-view-btn" aria-pressed="false" title="Kart görünümü" aria-label="Kart görünümü">▦</button>
+              </div>
             </div>
           </div>
           <p class="hint">Sırayla oynar. Sırayı ▲ ▼ ile değiştirebilirsiniz.</p>
@@ -69,6 +151,42 @@
             <button id="pl-next-btn">Sonraki ⏭</button>
             <span id="pl-now" class="hint"></span>
           </div>
+          <div id="pl-transcript" class="transcript hidden">
+            <div class="transcript-head">
+              <strong>Metin</strong>
+              <span class="transcript-actions">
+                <button type="button" id="pl-transcript-copy">Kopyala</button>
+                <a id="pl-transcript-txt" href="#" download>⬇ .txt</a>
+                <a id="pl-transcript-srt" href="#" download>⬇ .srt</a>
+              </span>
+            </div>
+            <div class="transcript-tabs" role="tablist">
+              <button type="button" id="pl-tab-text" class="transcript-tab" role="tab" aria-selected="true">Metin</button>
+              <button type="button" id="pl-tab-words" class="transcript-tab" role="tab" aria-selected="false">Kelimeler</button>
+            </div>
+            <div id="pl-transcript-text" class="transcript-text"></div>
+            <div id="pl-words" class="transcript-words hidden">
+              <div id="pl-vocab-bar" class="vocab-bar">
+                <label for="pl-vocab-list" class="hint">Liste</label>
+                <select id="pl-vocab-list" class="sort-select" aria-label="Ezber listesi seç"></select>
+                <button type="button" id="pl-vocab-add-btn" disabled>Seçilenleri ekle</button>
+                <span id="pl-vocab-status" class="hint" aria-live="polite"></span>
+              </div>
+              <input type="search" id="pl-words-search" class="lib-search" placeholder="Kelime ara…" aria-label="Kelime ara">
+              <table class="words-table">
+                <thead>
+                  <tr>
+                    <th class="word-check"><input type="checkbox" id="pl-words-select-all" aria-label="Tümünü seç"></th>
+                    <th><button type="button" id="pl-words-sort-alpha" class="words-sort">İngilizce (A→Z)</button></th>
+                    <th>Türkçe</th>
+                    <th><button type="button" id="pl-words-sort-count" class="words-sort">Kaç kez</button></th>
+                  </tr>
+                </thead>
+                <tbody id="pl-words-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <div id="pager-playlist" class="pager"></div>
           <div id="playlist-list" class="library-list">
             <p class="hint empty-msg">Listeniz boş. İşlenmiş videolarda "+ Listeye ekle" deyin.</p>
           </div>
@@ -94,6 +212,7 @@
               <option value="size_asc">Boyut (küçük)</option>
             </select>
           </div>
+          <div id="pager-sources" class="pager"></div>
           <div id="sources-list" class="library-list">
             <p class="hint empty-msg">Henüz kaynak yok. Yukarıdan yeni bir video yükleyin.</p>
           </div>
@@ -109,7 +228,12 @@
         </summary>
         <div class="acc-body">
           <div class="acc-tools">
-            <p class="hint">Dışa aktarılmış MP4 dosyaları.</p>
+            <p class="hint">Dışa aktarılmış video ve ses dosyaları.</p>
+            <div class="type-filter" role="group" aria-label="Türe göre filtrele">
+              <button type="button" class="type-filter-btn" data-type="all" aria-pressed="true">Tümü</button>
+              <button type="button" class="type-filter-btn" data-type="video" aria-pressed="false">Video</button>
+              <button type="button" class="type-filter-btn" data-type="audio" aria-pressed="false">Ses</button>
+            </div>
             <select id="sort-outputs" class="sort-select" aria-label="İşlenmiş videoları sırala">
               <option value="date_desc">En yeni</option>
               <option value="date_asc">En eski</option>
@@ -119,6 +243,7 @@
               <option value="size_asc">Boyut (küçük)</option>
             </select>
           </div>
+          <div id="pager-outputs" class="pager"></div>
           <div id="outputs-list" class="library-list">
             <p class="hint empty-msg">Henüz işlenmiş video yok.</p>
           </div>
@@ -254,6 +379,11 @@
           </select>
         </div>
       </details>
+
+      <div class="row mode-toggle" role="group" aria-label="Çıktı türü">
+        <button type="button" class="mode-btn active" data-mode="video" aria-pressed="true">Video (MP4)</button>
+        <button type="button" class="mode-btn" data-mode="audio" aria-pressed="false">Yalnızca ses (MP3)</button>
+      </div>
 
       <div class="row save-bar">
         <button id="save-btn" class="primary">İşle ve MP4 Olarak Kaydet</button>

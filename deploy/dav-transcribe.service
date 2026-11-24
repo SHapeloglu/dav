@@ -1,0 +1,12 @@
+[Unit]
+Description=DAV gece metin çıkarma işçisi (kuyruktaki videoları metne döker)
+After=docker.service
+Requires=docker.service
+
+[Service]
+# Zamanlayıcı (dav-transcribe.timer) tarafından çalıştırılır. Kuyruk boşalınca ya da bitiş saatinde (TRANSCRIBE_END) kendiliğinden çıkar.
+Type=oneshot
+WorkingDirectory=/var/www/dav_web_app
+ExecStart=/usr/bin/docker compose --profile transcribe run --rm transcribe
+# Bir gecede en fazla 6 saat; takılırsa durdurulur.
+TimeoutStartSec=6h

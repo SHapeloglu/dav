@@ -2,10 +2,15 @@
 
 ## 🔜 Sıradaki
 
-- [ ] 2026-11-18 Tarayıcıda doğrulama: "Yeniden İşle" (kaynak silinmişken çıktı üzerinden), çoklu izleme listesi ve akordiyon gerçek kullanımda test edilmedi (yalnız jsdom testleri ve HTTP kontrolleri yapıldı).
+- [ ] 2026-11-24 🔴 Commit ve push: CLAUDE.md'de listelenen commit edilmemiş değişiklikler (kullanıcı onayı bekleniyor; repo public, önce hassas bilgi kontrolü).
+- [ ] 2026-11-24 Tarayıcıda doğrulama (gerçek kullanım): metne dök ve "⬆ Öne al", Metinler bölümünde .mp3 indirme, Ezber listeleri (ekleme, düzenleme, CSV içe/dışa aktarım, seslendirme), "Yalnızca ses (MP3)" modu, İşlenmiş videolarda "Ses" filtresi, ⋯ menüsünün sol kenarda açılması.
+- [ ] 2026-11-24 Gece çalışması: ilk gerçek gece çalışmasının sonucunu kontrol et (01:00 TR). Kuyrukta bekleyen işlerin kaçının bittiğini `Metin işleri` panelinden gör.
+- [ ] 2026-11-24 Çeviri kalitesi: tek kelime karşılıkları bazen birden çok ya da tekrarlı çıkıyor. Düzenleme (ezber listesinde) var; ileride sözlük ya da bağlamlı çeviri değerlendirilebilir.
+- [ ] 2026-11-24 Gerçek model MP3 girdisiyle henüz uçtan uca test edilmedi (yerelde sahte model ile test edildi; ses çıkarma adımı WAV ürettiği için girdi biçimi aynı).
 - [ ] 2026-10-24 🐞 `static/app.js` `TODO(kontrol)` maddeleri koddan kalktı ama düzeltmeler doğrulanmadı: `formatDuration` 59,5 sn üstünde "0:60" çıkarabilir; `parseInt(...) || 18` ve `parseFloat(...) || 1.0` kalıbı 0 değerini varsayılana çevirir (CRF 0 girilemez); `startInlineRename` ve `deleteItem` sunucu hatasını kontrol etmez.
-- [ ] Eski dosya temizliği: `uploads/` ve `outputs/` için yaş/kota bazlı temizlik (2026-10-25: `uploads/` 877 MB, temizlik kodu yok). Karantina klasörü `/root/dav_orphan_quarantine/20261106/` 2026-11-19 kontrolünde sunucuda bulunamadı; çıktı klasörü (18 dosya) veritabanıyla birebir eşleşiyor, yetim dosya yok.
-- [ ] `app.py_v1`'i repodan kaldır
+- [ ] Eski dosya temizliği: `uploads/` ve `outputs/` için yaş/kota bazlı temizlik (2026-10-25: `uploads/` 877 MB, temizlik kodu yok). Metin ve MP3 önbellekleri de bu kapsama girsin.
+- [ ] `app.py_v1`'i repodan kaldır.
+- [ ] Sunucu: `deploy/dav-transcribe.*` dosyaları repoda; canlıda `/etc/systemd/system/` altına kopyalanıp etkinleştirildi (2026-11-23). Repodaki değişiklikler canlıdakiyle aynı tutulmalı.
 
 ## 🚧 Devam Eden
 
@@ -13,12 +18,21 @@ _(şu anda boş)_
 
 ## ✅ Tamamlanan
 
-- [x] 2026-11-19 — Basic auth şifresi değiştirildi (kullanıcı adı aynı; yeni şifre yalnız `/root/.dav_web_giris`, 600; eski htpasswd `/root/dav_backup/htpasswd_dav.bak-20261119`). Yanlış şifre 401, yeni şifre 401 değil.
+- [x] 2026-11-24 — Öncelik: bekleyen metin işi "⬆ Öne al" ile sıranın başına alınır (`priority` sütunu, işçi `priority DESC` ile alır).
+- [x] 2026-11-24 — Metinler bölümü: tamamlanmış metinler; .txt, .srt, .mp3 indirme; arama. MP3 ilk istekte üretilir ve saklanır; video silinince dosyalar da silinir.
+- [x] 2026-11-24 — Yalnızca ses (MP3) çıktı modu: görüntü ayarları pasif, ses kbps 64/96/128/192 (varsayılan 128), kütüphanede "ses" etiketi, `.mp3` indirme.
+- [x] 2026-11-24 — İşlenmiş videolarda Tümü / Video / Ses filtresi (sayılarla).
+- [x] 2026-11-24 — Ezber listeleri: kelime ekleme (kaynak video, zaman, örnek cümle ve çevirisi), düzenleme, CSV içe/dışa aktarım (UTF-8 BOM), seslendirme (tarayıcı; hız ve ses seçimi), liste adı önerisi (video adı).
+- [x] 2026-11-24 — Çeviri: yerel model (`opus-mt-tc-big-en-tr`, CTranslate2 int8), kelime ve cümle çevirisi, önbellek, açılışta ön yükleme. Telifli metnin tamamı çevrilmez.
+- [x] 2026-11-24 — ⋯ menüsü ekran kenarında kesilmiyor (sola yakın kartlarda sağa açılıyor). "Metne dök" kuyrukta/işlenirken "✓ Kuyruğa eklendi" ya da "✓ Metin işleniyor" gösterir.
+- [x] 2026-11-23 — Metne dökme: iş kuyruğu, "Metin işleri" paneli (durum, sonraki gece çalışması, iptal), gece işçisi (faster-whisper, İngilizce sabit), gece zamanlayıcısı (01:00 TR). AutoSleep değiştirilmedi.
+- [x] 2026-11-23 — `dav-web` saat dilimi Europe/Istanbul (kayıt zamanları Türkiye saatiyle).
+- [x] 2026-11-19 — Basic auth şifresi değiştirildi (kullanıcı adı aynı; şifre yalnız `/root/.dav_web_giris`, 600). Yanlış şifre 401.
 - [x] 2026-11-19 — `deploy/dav-web.service` (8001, 1 worker) ve `deploy/nginx_dav_web.conf` (`auth_basic`, proxy 8001) canlıyla eşitlendi.
-- [x] 2026-11-19 — Canlı kod, md dosyaları ve Docker dosyaları commit edildi ve push edildi (`c90ec80`, public repo `main`).
-- [x] 2026-11-18 — Canlı çalıştırma yolu netleşti: Docker `dav-web` (`/var/www/dav_web_app`, `127.0.0.1:8001`). `Exited` durumu AutoSleep'in 5 dk boşta kalınca durdurmasından kaynaklanıyor (`/opt/autosleep/autosleep.py`, `ek_projeler.py`). systemd `dav-web.service` pasif.
+- [x] 2026-11-19 — Canlı kod, md dosyaları ve Docker dosyaları commit edildi ve push edildi (`c90ec80`, sonra `de72d8b`, public repo `main`).
+- [x] 2026-11-18 — Canlı çalıştırma yolu netleşti: Docker `dav-web`. `Exited` durumu AutoSleep'in 5 dk boşta kalınca durdurmasından kaynaklanıyor. systemd `dav-web.service` pasif.
 - [x] 2026-11-18 — `upscale` (0.1–4) ve `crf` (0–51) sınırları sunucu tarafında var; `enhance` ve `preset` beyaz listede.
-- [x] 2026-11-06 → 11-07 — Ses bitrate seçimi (varsayılan 64 kbps stereo, ≤32 mono), CRF seçimi (Yüksek 18, Dengeli 23, Küçük dosya 24), NDJSON ilerleme, zaman çizelgesi, klavye kısayolları, akordiyon, çoklu izleme listesi (migrasyon: eski liste "Ana liste"), "Yeniden İşle" çıktıdan devam.
-- [x] 2026-10-18 — Erişim koruması: nginx basic auth (`/etc/nginx/htpasswd_dav`; kullanıcı adı ve şifre yalnız sunucuda, şifre `/root/.dav_web_giris`, 600). Doğrulandı: şifresiz 401, yanlış 401, doğru şifre + tarayıcı UA uyandırıp 200. Yedek: `/root/dav_web.nginx.bak-20261018`. Not: kimlik doğrulama `location /` üstünde olduğundan şifresiz istekler AutoSleep'i uyandırmaz. Uygulama içi giriş yok.
-- [x] 2026-10-05 — Çalışma dosyaları kod ve canlı servis incelenerek yeniden yazıldı
-- [x] 2026-07-20 — İlk commit (önizleme, kırpma, iyileştirme, kütüphane)
+- [x] 2026-11-06 → 11-07 — Ses bitrate seçimi, CRF seçimi, NDJSON ilerleme, zaman çizelgesi, klavye kısayolları, akordiyon, çoklu izleme listesi (migrasyon: eski liste "Ana liste"), "Yeniden İşle" çıktıdan devam.
+- [x] 2026-10-18 — Erişim koruması: nginx basic auth.
+- [x] 2026-10-05 — Çalışma dosyaları kod ve canlı servis incelenerek yeniden yazıldı.
+- [x] 2026-07-20 — İlk commit (önizleme, kırpma, iyileştirme, kütüphane).

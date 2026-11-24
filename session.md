@@ -2,36 +2,40 @@
 
 ---
 
+## 2026-11-24
+**Yapılanlar:** Öncelik (bekleyen metin işini öne alma), Metinler bölümü (.txt, .srt, .mp3), yalnızca ses (MP3) çıktı modu, İşlenmiş videolarda Tümü/Video/Ses filtresi, ezber listeleri (kelime ekleme, düzenleme, CSV içe/dışa aktarım, seslendirme ve ses/hız seçimi, liste adı önerisi), yerel çeviri (kelime ve cümle, önbellekli, açılışta ön yüklemeli), ⋯ menüsünün ekran kenarında kesilmemesi, "Metne dök" durum etiketleri. Tüm md dosyaları bugünkü duruma göre güncellendi (commit edilmedi).
+**Kararlar / neden:** Çeviri için Argos Translate kullanılmadı (torch/CUDA bağımlılıkları GB boyutunda); CTranslate2 ile `opus-mt-tc-big-en-tr` seçildi. Telifli metnin tamamının toplu çevirisi yapılmıyor; yalnızca kullanıcının seçtiği kelimeler ve kısa cümleler çevriliyor. YouTube indirme yok. Ezber listesindeki kelimeler için kaynak zaman ve örnek cümle (tek cümle) kaydediliyor. Gece işçisi ayrı konteyner (compose profili) olarak çalışıyor; AutoSleep listesine dokunulmadı.
+**Açık sorunlar:** Commit ve push onayı bekleniyor. Tarayıcıda uçtan uca doğrulama yapılmadı (metne dök, Metinler, MP3, ezber, seslendirme, filtre, öncelik). Çeviri kalitesi tek kelimede bazen birden çok karşılık veriyor. Gerçek model MP3 girdisiyle henüz test edilmedi. Kuyrukta 13 bekleyen iş var.
+**Sıradaki adım:** Commit/push onayı al; tarayıcı doğrulamasını yap; ilk gece çalışmasının sonucunu kontrol et.
+
+## 2026-11-23
+**Yapılanlar:** Metne dökme hattı kuruldu: iş kuyruğu (`transcribe_jobs`), "Metin işleri" paneli (durum, sonraki gece çalışması, iptal), gece işçisi (`transcribe_worker.py`, faster-whisper `small`, int8, CPU), `dav-transcribe` imajı (compose profili `transcribe`, 3 GB), gece zamanlayıcısı `deploy/dav-transcribe.timer` (01:00 Türkiye saati) sunucuda etkinleştirildi. Kelime listesi (Kelimeler sekmesi) ve metin kutusunda zaman damgalı satırlar, cümle başına satır ve cümle çevirisi düğmesi eklendi. `dav-web` saat dilimi Europe/Istanbul yapıldı.
+**Kararlar / neden:** Model önbelleği `/models/hf` (yazılabilir). İngilizce videolar için dil İngilizce sabitlendi; Türkçe zorlandığında çıktı bozuluyor ve işlem çok yavaşlıyordu (28 dk → İngilizce ile 8,5 dk). CPU thread ayarı 6 yapıldı. İptal: bekleyen iş hemen iptal edilir, çalışan iş işçinin bir sonraki kontrolünde durur.
+**Açık sorunlar:** Gece işçisi tüm kuyruğu bir gecede bitirmeyebilir. Bu yüzden öncelik özelliği eklendi.
+**Sıradaki adım:** Öncelik ve Metinler gibi arayüz özelliklerini sürdür.
+
 ## 2026-11-19
-**Yapılanlar:** Canlıdan alınan kod, md ve Docker dosyaları `c90ec80` commit'i ile GitHub `main`'e push edildi (12 dosya; kullanıcı verisi dahil değil). Commit sonrası eski "onay bekliyor" satırları `CLAUDE.md` ve `task.md` içinde düzeltildi.
-**Kararlar / neden:** Kullanıcı onayıyla push yapıldı. Basic auth kullanıcı adı public repodaki md dosyalarından çıkarıldı (kullanıcı onayıyla). Not: önceki commit'lerin geçmişinde hâlâ duruyor; geçmişten silmek için ayrı bir işlem gerekir.
-**Yapılanlar (devam):** Basic auth şifresi değiştirildi (eski htpasswd yedeklendi; yanlış şifre 401). `deploy/dav-web.service` 8001 ve 1 worker, `deploy/nginx_dav_web.conf` `auth_basic` ile canlıyla eşitlendi. Karantina klasörü `/root/dav_orphan_quarantine/20261106/` sunucuda bulunamadı; çıktılar 18/18 kayıtla eşleşiyor.
-**Açık sorunlar:** Tarayıcı doğrulaması (yeniden işleme, listeler, akordiyon) yapılmadı. Yeni şifre kullanıcıya iletildi; tarayıcıda yeniden girilmesi gerekiyor.
-**Sıradaki adım:** Deploy dosyaları değişikliğini commit/push etmek için onay al; tarayıcı doğrulamasını yap.
+**Yapılanlar:** Canlıdan alınan kod, md ve Docker dosyaları `c90ec80` commit'i ile GitHub `main`'e push edildi. Basic auth kullanıcı adı md dosyalarından çıkarıldı (`f6caa28`, `5b59f01`). Basic auth şifresi değiştirildi. `deploy/dav-web.service` (8001, 1 worker) ve `deploy/nginx_dav_web.conf` (`auth_basic`) canlıyla eşitlendi (`84af4b8`). CLAUDE.md son commit bilgisi `de72d8b` ile düzeltildi.
+**Kararlar / neden:** Kullanıcı onayıyla push yapıldı. Basic auth kullanıcı adı geçmiş commit'lerde kalıyor; geçmişi yeniden yazmak için force-push gerekir, yapılmadı.
+**Açık sorunlar:** Tarayıcı doğrulaması (yeniden işleme, listeler, akordiyon) yapılmadı.
+**Sıradaki adım:** Tarayıcı doğrulamasını yap.
 
 ## 2026-11-18
-**Yapılanlar:** Canlı sunucuya (`/var/www/dav_web_app`) erişim sağlandı; canlıdaki kod (`app.py`, `templates/`, `static/`, `Dockerfile`, `docker-compose.yml`, `.dockerignore`) ve md dosyaları yerel repoya alındı. Md dosyaları canlı durumla yeniden yazıldı. Kontroller: `docker ps -a`, `docker logs dav-web`, `systemctl is-enabled dav-web`, `ss -ltn`, `/opt/autosleep/autosleep.py` (`TIMEOUT = 300`), `ek_projeler.py` (`videoperfect` → `dav-web`). Canlı kodda `upscale` (0.1–4), `crf` (0–51), `preset` ve `enhance` (beyaz liste) sınırları doğrulandı.
-**Kararlar / neden:** `dav-web` konteynerinin `Exited` durumu bir arıza değil: AutoSleep 5 dakika boşta kalan konteyneri `docker stop` ile durduruyor, istek gelince 7999 üzerinden uyandırıyor. Canlı yol Docker olarak kabul edildi; systemd birimi pasif. Commit ve push yapılmadı (repo public; onay bekleniyor).
-**Açık sorunlar:** Yerel repoda commit edilmemiş değişiklikler var. `deploy/dav-web.service` `--workers 2` kullanıyor, canlı Docker 1 worker. `deploy/nginx_dav_web.conf` `auth_basic` içermiyor. Basic auth şifresinin değiştirilip değiştirilmeyeceği kararı bekleniyor.
-**Sıradaki adım:** Değişikliklerin commit'i ve push'u için onay al. Sonra deploy dosyalarını canlıyla eşitle.
+**Yapılanlar:** Canlı sunucuya erişim sağlandı; canlıdaki kod ve md dosyaları yerel repoya alındı. Kontroller: `docker ps -a`, `docker logs dav-web`, `systemctl is-enabled dav-web`, `ss -ltn`, `/opt/autosleep/autosleep.py` (`TIMEOUT = 300`), `ek_projeler.py`. Canlı kodda `upscale` (0.1–4), `crf` (0–51), `preset` ve `enhance` (beyaz liste) sınırları doğrulandı.
+**Kararlar / neden:** `dav-web` konteynerinin `Exited` durumu bir arıza değil: AutoSleep 5 dakika boşta kalan konteyneri durduruyor, istek gelince uyandırıyor. Canlı yol Docker olarak kabul edildi; systemd birimi pasif.
 
 ## 2026-11-06 → 2026-11-07 (dosya tarihlerine göre)
-**Yapılanlar:** Ses bitrate seçimi eklendi (16–192 kbps; varsayılan 64 kbps stereo; 32 ve altında mono). CRF seçimi eklendi (Yüksek 18, Dengeli 23, Küçük dosya 24). İşlem ilerlemesi NDJSON akışıyla gösteriliyor. Zaman çizelgesi ve klavye kısayolları eklendi. Ana sayfa bölümleri akordiyon oldu (kapalı başlar, durum hatırlanır). Birden fazla adlandırılmış izleme listesi eklendi; eski liste "Ana liste" olarak taşındı (`playlist` → `playlist_legacy`). "Yeniden İşle" kaynak video silinmişse işlenmiş videonun üzerinden çalışıyor.
-**Kararlar / neden:** Dosya boyutunun büyük kısmı ses akışından geldiği için ses bitrate'i düşürülebilir hale getirildi. H.264 korundu; H.265 ve AV1 test edildi, avantajı yetersiz bulundu.
-**Açık sorunlar:** Yeniden işleme ve çoklu liste tarayıcıda gerçek kullanımla doğrulanmadı (yalnız jsdom testleri ve HTTP kontrolleri). Kaynak yokken kırpma geri yüklenmiyor.
-**Sıradaki adım:** Tarayıcıda gerçek kullanımla doğrulama.
+**Yapılanlar:** Ses bitrate seçimi (16–192 kbps; varsayılan 64 kbps stereo; 32 ve altında mono). CRF seçimi (Yüksek 18, Dengeli 23, Küçük dosya 24). İşlem ilerlemesi NDJSON akışıyla. Zaman çizelgesi ve klavye kısayolları. Akordiyon (kapalı başlar). Birden fazla adlandırılmış izleme listesi (eski liste "Ana liste" olarak taşındı, `playlist` → `playlist_legacy`). "Yeniden İşle" kaynak silinmişse çıktı üzerinden çalışıyor.
+**Kararlar / neden:** Dosya boyutunun büyük kısmı ses akışından geldiği için ses bitrate'i düşürülebilir hale getirildi. H.264 korundu; H.265 ve AV1 avantaj sağlamadı.
+**Açık sorunlar:** Yeniden işleme ve çoklu liste tarayıcıda gerçek kullanımla doğrulanmadı. Kaynak yokken kırpma geri yüklenmiyor.
 
 ## 2026-10-25
-**Yapılanlar:** Proje md denetimi. Klasörde 5 md dosyası zaten vardı; oluşturma yerine güncelleme yapıldı. `CLAUDE.md`, `architect.md` ve `task.md` gerçeklikle eşitlendi. Kontroller: `git log`/`git status`, `systemctl is-active/is-enabled dav-web`, `docker ps -a`, `/etc/nginx/sites-available/dav_web`, `app.py` route ve parametre kodu.
-**Kararlar / neden:** Kod, compose, deploy dosyaları, nginx ve servisler değiştirilmedi; yalnız md dosyaları yazıldı. `backlog.md` güncel olduğu için dokunulmadı.
-**Açık sorunlar:** Canlı yol belirsiz görünüyordu (systemd disabled, Docker Exited, 8001 dinlemiyor). Dockerfile/compose izlenmiyor. `uploads/` 877 MB ve temizlik yok.
-**Sıradaki adım:** Canlı yolu seç; deploy dosyalarını ona göre eşitle; upscale/crf sınırları.
+**Yapılanlar:** Proje md denetimi. `CLAUDE.md`, `architect.md` ve `task.md` gerçeklikle eşitlendi. Kontroller: `git log`/`git status`, `systemctl`, `docker ps -a`, nginx sitesi, `app.py` route ve parametre kodu.
+**Kararlar / neden:** Kod, compose, deploy dosyaları, nginx ve servisler değiştirilmedi; yalnız md dosyaları yazıldı.
 
 ## 2026-10-18
-**Yapılanlar:** `videoperfect.kelvinaydinlatma.com.tr` için nginx basic auth eklendi (`location /` içine `auth_basic`, dosya `/etc/nginx/htpasswd_dav`). `nginx -t` ve reload sonrası şifresiz/yanlış şifre 401, doğru şifre ve tarayıcı UA ile servis uyanıp 200; diğer sitelerde hata yok (404'ler uyuyan servislerin uyandırma yanıtı, kontrolle ayrıldı).
-**Kararlar / neden:** Kullanıcı basic auth'u seçti (uygulama koduna dokunmadan, tek satırla geri alınır). Şifre md dosyasına yazılmadı, yalnız `/root/.dav_web_giris` (600).
-**Açık sorunlar:** `deploy/nginx_dav_web.conf` repoda `auth_basic` içermiyor; `uploads/` temizliği açık.
-**Sıradaki adım:** deploy dosyalarını canlıyla eşitle; yükleme temizliği.
+**Yapılanlar:** `videoperfect.kelvinaydinlatma.com.tr` için nginx basic auth eklendi. Şifresiz/yanlış şifre 401, doğru şifre 200.
+**Kararlar / neden:** Basic auth uygulama koduna dokunmadan, tek satırla geri alınabilir şekilde eklendi. Şifre md dosyasına yazılmadı.
 
 ## 2026-10-05
 

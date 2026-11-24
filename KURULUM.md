@@ -1,5 +1,7 @@
 # Contabo Sunucusuna Kurulum Rehberi
 
+> **Not (2026-11-24):** Canlı kurulum şu an **Docker** ile çalışıyor (`docker compose up -d --build dav-web`). Bu rehber systemd + gunicorn yolunu anlatır, güncel canlı durum için `README.md` ve `CLAUDE.md` geçerlidir. Gece metin işçisi (`dav-transcribe`) ve zamanlayıcısı bu rehberde yoktur.
+
 ## Önemli uyarı: Sadece FileZilla yeterli değil
 
 FileZilla (FTP/SFTP) sadece **dosya kopyalar**. Bu uygulama Python + ffmpeg
