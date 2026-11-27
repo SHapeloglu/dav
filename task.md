@@ -5,8 +5,7 @@
 - [ ] 2026-11-24 Tarayıcıda doğrulama (gerçek kullanım): metne dök ve "⬆ Öne al", Metinler bölümünde .mp3 indirme, Ezber listeleri (ekleme, düzenleme, CSV içe/dışa aktarım, seslendirme), "Yalnızca ses (MP3)" modu, İşlenmiş videolarda "Ses" filtresi, ⋯ menüsünün sol kenarda açılması.
 - [ ] 2026-11-24 Çeviri kalitesi: tek kelime karşılıkları bazen birden çok ya da tekrarlı çıkıyor. Düzenleme (ezber listesinde) var; ileride sözlük ya da bağlamlı çeviri değerlendirilebilir.
 - [ ] 2026-11-24 Gerçek model MP3 girdisiyle henüz uçtan uca test edilmedi (yerelde sahte model ile test edildi; ses çıkarma adımı WAV ürettiği için girdi biçimi aynı).
-- [ ] Eski dosya temizliği: `uploads/` ve `outputs/` için yaş/kota bazlı temizlik (2026-11-27 ölçümü: `uploads/` 23 MB / 30 dosya, `outputs/` 258 MB / 80 dosya; temizlik kodu yok). Metin ve MP3 önbellekleri de bu kapsama girsin.
-- [ ] Docker `dav-web` ve `dav-transcribe` log sınırı (`docker-compose.yml` içinde `logging` ayarı yok; `json-file` sınırsız büyür).
+- [ ] Eski dosya temizliği: `uploads/` ve `outputs/` için yaş/kota bazlı temizlik (2026-11-27 ölçümü: `uploads/` 23 MB / 30 dosya, `outputs/` 258 MB / 80 dosya; temizlik kodu yok). Yetim dosya taraması (2026-11-27): kayıtsız dosya yok, DB'deki 28 video diskte mevcut. Yaş bazlı kural hâlâ gerekli. Metin ve MP3 önbellekleri de bu kapsama girsin.
 - [ ] `venv/` (sunucuda 23 MB) pasif `dav-web.service` için kalıntı; onay verilirse sunucudan kaldırılabilir.
 - [ ] Sunucu: `deploy/dav-transcribe.*` dosyaları repoda; canlıda `/etc/systemd/system/` altına kopyalanıp etkinleştirildi (2026-11-23). Repodaki değişiklikler canlıdakiyle aynı tutulmalı.
 
@@ -18,6 +17,7 @@ _(şu anda boş)_
 
 - [x] 2026-11-27 — Repo temizliği: `app.py_v1` kaldırıldı (`.dockerignore` ve CLAUDE.md güncellendi); kullanılmayan `goBack`, `loadAccState`, `saveAccState` (ve `dav_acc_open` localStorage kaydı) ile `.lib-delete-btn`, `.pl-box`, `.sec-head`, `.sec-title`, `.step-tc` CSS kuralları silindi.
 - [x] 2026-11-27 — `TODO(kontrol)` maddeleri kodda kontrol edildi: `formatDuration` önce yuvarlıyor (0:60 oluşmaz), CRF `Number.isNaN` ile doğru okunuyor (0 girilebilir), `deleteItem` ve `startInlineRename` `res.ok` kontrol ediyor. Kod incelemesiyle doğrulandı; tarayıcıda test edilmedi.
+- [x] 2026-11-27 — `dav-web` log sınırı (10 MB x 3) `docker-compose.yml`'e eklendi (`d5fefb6`), sunucuda uygulandı; konteyner yeniden oluşturuldu, `http://127.0.0.1:8001/` 200 döndü. Eski compose yedeği `/root/dav_backup/` altında. `transcribe` servisi `run --rm` ile çalıştığı için eklenmedi.
 - [x] 2026-11-27 — Gece çalışması doğrulandı: 25 Kasım gecesi kuyruktaki 13 iş 01:00–04:19 arasında tamamlandı; 26–27 Kasım geceleri kuyruk boş çıktı. Kuyrukta bekleyen iş yok.
 - [x] 2026-11-24 — Commit ve push: `3bd6334` (`origin/main`).
 - [x] 2026-11-24 — Öncelik: bekleyen metin işi "⬆ Öne al" ile sıranın başına alınır (`priority` sütunu, işçi `priority DESC` ile alır).
