@@ -1734,31 +1734,57 @@ def _translator():
     return _tr
 
 
-def _dedupe_words(text):
-    """Model bazen aynı kelimeyi tekrarlar (döngü). Her kelimenin ilk geçişini tutar; yalnızca tek kelimelik çevirilerde kullanılır."""
-    seen, out = set(), []
+def _tr_lower(s):
+    """Türkçe harflere uygun küçük harf dönüşümü ('I' -> 'ı', 'İ' -> 'i')."""
+    return s.replace("I", "ı").replace("İ", "i").lower()
+
+
+def _first_word(text):
+    """Model çıktısındaki ilk kelimeyi döndürür (noktalama temizlenir, küçük harfe çevrilir)."""
     for w in text.split():
-        key = w.lower().strip(".,!?")
-        if key and key not in seen:
-            seen.add(key)
-            out.append(w)
-    return " ".join(out)
+        w = w.strip(".,!?\"'")
+        if w:
+            return _tr_lower(w)
+    return ""
 
 
 def translate_many(texts, sentence):
-    """Metin listesini Türkçeye çevirir. sentence=True: cümle (tekrar kontrolü ve uzunluk sınırı ile); False: tek kelime."""
+    """Metin listesini Türkçeye çevirir.
+    sentence=True: cümle (ışın araması, tekrar kontrolü ve uzunluk sınırı ile).
+    sentence=False: tek kelime. Açgözlü çözümleme tek karşılık verir ve tekrar üretmez. Model kaynak kelimeyi
+    olduğu gibi bırakırsa (ör. 'run') ışın araması ile alternatifler (en fazla 3) aranır."""
     st = _translator()
     toks = [st["src"].encode(t, out_type=str) for t in texts]
-    longest = max((len(x) for x in toks), default=1)
-    results = st["t"].translate_batch(
-        toks,
-        beam_size=4,
-        repetition_penalty=1.3,
-        no_repeat_ngram_size=3,
-        max_decoding_length=max(12, 3 * longest) if sentence else 6,
-    )
-    outs = [st["tgt"].decode(r.hypotheses[0]) for r in results]
-    return [o.strip() if sentence else _dedupe_words(o)[:80] for o in outs]
+    if sentence:
+        longest = max((len(x) for x in toks), default=1)
+        results = st["t"].translate_batch(
+            toks,
+            beam_size=4,
+            repetition_penalty=1.3,
+            no_repeat_ngram_size=3,
+            max_decoding_length=max(12, 3 * longest),
+        )
+        return [st["tgt"].decode(r.hypotheses[0]).strip() for r in results]
+
+    greedy = st["t"].translate_batch(toks, beam_size=1, max_decoding_length=4)
+    picks = [_first_word(st["tgt"].decode(r.hypotheses[0])) for r in greedy]
+    retry = [i for i, (src_word, p) in enumerate(zip(texts, picks)) if not p or p == _tr_lower(src_word)]
+    if retry:
+        beams = st["t"].translate_batch(
+            [toks[i] for i in retry],
+            beam_size=4,
+            repetition_penalty=1.3,
+            no_repeat_ngram_size=3,
+            max_decoding_length=6,
+        )
+        for i, r in zip(retry, beams):
+            alts = []
+            for w in st["tgt"].decode(r.hypotheses[0]).split():
+                w = _tr_lower(w.strip(".,!?\"'"))
+                if w and w != _tr_lower(texts[i]) and w not in alts:
+                    alts.append(w)
+            picks[i] = " / ".join(alts[:3])
+    return [p[:80] for p in picks]
 
 
 @app.route("/api/translate/words", methods=["POST"])

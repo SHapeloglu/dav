@@ -3,7 +3,7 @@
 ## 🔜 Sıradaki
 
 - [ ] 2026-11-24 Tarayıcıda doğrulama (gerçek kullanım): metne dök ve "⬆ Öne al", Metinler bölümünde .mp3 indirme, Ezber listeleri (ekleme, düzenleme, CSV içe/dışa aktarım, seslendirme), "Yalnızca ses (MP3)" modu, İşlenmiş videolarda "Ses" filtresi, ⋯ menüsünün sol kenarda açılması.
-- [ ] 2026-11-24 Çeviri kalitesi: tek kelime karşılıkları bazen birden çok ya da tekrarlı çıkıyor. Düzenleme (ezber listesinde) var; ileride sözlük ya da bağlamlı çeviri değerlendirilebilir.
+- [ ] Çeviri kalitesi (kısmen): tek kelime çevirisi açgözlü çözümlemeye geçirildi (2026-11-27; 40 kelimelik yerel denemede tek karşılık). Kalan: (a) önbellekteki eski çeviriler (`translations` tablosu) yeni yöntemle yeniden üretilmeli, (b) cümle çevirisinde tekrar sorunu ("...") sürüyor, (c) `run`/`leave` gibi kelimeler hâlâ zayıf. Ezber listesinde düzenleme mevcut.
 - [ ] 2026-11-24 Gerçek model MP3 girdisiyle henüz uçtan uca test edilmedi (yerelde sahte model ile test edildi; ses çıkarma adımı WAV ürettiği için girdi biçimi aynı).
 - [ ] Eski dosya temizliği: `uploads/` ve `outputs/` için yaş/kota bazlı temizlik (2026-11-27 ölçümü: `uploads/` 23 MB / 30 dosya, `outputs/` 258 MB / 80 dosya; temizlik kodu yok). Yetim dosya taraması (2026-11-27): kayıtsız dosya yok, DB'deki 28 video diskte mevcut. Yaş bazlı kural hâlâ gerekli. Metin ve MP3 önbellekleri de bu kapsama girsin.
 - [ ] `venv/` (sunucuda 23 MB) pasif `dav-web.service` için kalıntı; onay verilirse sunucudan kaldırılabilir.
