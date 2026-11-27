@@ -2,6 +2,12 @@
 
 ---
 
+## 2026-11-27
+**Yapılanlar:** Sunucu incelemesi (salt okunur): DAV klasöründe 500 MB üstü dosya yok (en büyük 34 MB). Ölçüm: `uploads/` 23 MB, `outputs/` 258 MB, `models/` 695 MB, `venv/` 23 MB. Etiketsiz `0b0fe474be67` imajının `bist-tahmin` projesine ait olduğu belirlendi (DAV değil, silinmedi). Gece işçisi kontrolü: 25 Kasım gecesi 13 iş tamamlandı, sonraki geceler kuyruk boş. Repo temizliği: `app.py_v1` kaldırıldı; kullanılmayan `goBack`, `loadAccState`, `saveAccState` ve `dav_acc_open` kaydı, beş ölü CSS kuralı silindi. TODO(kontrol) maddeleri kodda doğrulandı.
+**Kararlar / neden:** Ölü kod ve eski yedek silindi (git geçmişinde kalır). Etiketsiz imaj DAV'a ait olmadığı için dokunulmadı. Sunucuda silme ve log sınırı için onay beklenir.
+**Açık sorunlar:** Tarayıcı doğrulaması yapılmadı (kullanıcıda). Çeviri kalitesi. Gerçek model MP3 testi. `uploads/` ve `outputs/` temizliği. Docker log sınırı. `venv/` kaldırma kararı.
+**Sıradaki adım:** Tarayıcı doğrulamasının sonucunu al; log sınırı ve `venv/` için onay.
+
 ## 2026-11-24
 **Yapılanlar:** Öncelik (bekleyen metin işini öne alma), Metinler bölümü (.txt, .srt, .mp3), yalnızca ses (MP3) çıktı modu, İşlenmiş videolarda Tümü/Video/Ses filtresi, ezber listeleri (kelime ekleme, düzenleme, CSV içe/dışa aktarım, seslendirme ve ses/hız seçimi, liste adı önerisi), yerel çeviri (kelime ve cümle, önbellekli, açılışta ön yüklemeli), ⋯ menüsünün ekran kenarında kesilmemesi, "Metne dök" durum etiketleri. Tüm md dosyaları bugünkü duruma göre güncellendi (commit edilmedi).
 **Kararlar / neden:** Çeviri için Argos Translate kullanılmadı (torch/CUDA bağımlılıkları GB boyutunda); CTranslate2 ile `opus-mt-tc-big-en-tr` seçildi. Telifli metnin tamamının toplu çevirisi yapılmıyor; yalnızca kullanıcının seçtiği kelimeler ve kısa cümleler çevriliyor. YouTube indirme yok. Ezber listesindeki kelimeler için kaynak zaman ve örnek cümle (tek cümle) kaydediliyor. Gece işçisi ayrı konteyner (compose profili) olarak çalışıyor; AutoSleep listesine dokunulmadı.

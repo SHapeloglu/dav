@@ -37,7 +37,7 @@ python app.py                                            # yerel test
 - **YouTube'dan indirme yok.** Üçüncü taraf indirme sitelerini entegre etmiyoruz.
 - `uploads/`, `outputs/`, `library.db`, `models/` kullanıcı verisi — commit etme (sadece `.gitkeep`'ler izleniyor). `outputs/` içinde metin dosyaları (`<job_id>.txt/.srt`) ve MP3 önbelleği (`<job_id>_audio.mp3`) da bulunur; video silinince bunlar da silinir.
 - Uygulamada kimlik doğrulama yok; koruma yalnız nginx basic auth. Doğrudan 8001'e erişilirse koruma yoktur. Şifre md dosyalarında yazmaz; yalnız `/root/.dav_web_giris` (600). Basic auth kullanıcı adı da md dosyalarında yazmaz.
-- `app.py_v1` eski sürüm yedeği; çalışan kod `app.py`. Klasör sahibi `www-data` (uid 33) — yeni dosyaların izinlerine dikkat. Konteyner içinde yazma yapılan yerler (`/models`, `/app`) uid 33'e ait olmalı.
+- Çalışan kod `app.py` (eski `app.py_v1` 2026-11-27'de repodan kaldırıldı; geçmişte `git show <önceki commit>:app.py_v1` ile görülebilir). Klasör sahibi `www-data` (uid 33) — yeni dosyaların izinlerine dikkat. Konteyner içinde yazma yapılan yerler (`/models`, `/app`) uid 33'e ait olmalı.
 - Saat dilimi: `dav-web` ve `dav-transcribe` konteynerleri `TZ=Europe/Istanbul`. Kayıt zamanları Türkiye saatiyle yazılır.
 - Oturum sonunda `session.md`'ye kayıt düş, `task.md`'yi güncelle.
 

@@ -77,16 +77,6 @@ function goToStep(n, { resetHistory = false, track = true } = {}) {
   panels[n].scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-/**
- * Bir önceki adıma döner.
- * Önce mevcut adım geçmişten çıkarılır, sonra bir önceki adıma gidilir. Geçmiş boşsa ana sayfaya (0) gider.
- */
-function goBack() {
-  stepHistory.pop(); // mevcut adımı at
-  const prev = stepHistory.pop() ?? 0; // bir önceki adımı al
-  goToStep(prev, { track: true });
-}
-
 // Her 'Geri' düğmesi HTML'deki data-goto değerine göre o adıma döner.
 document.querySelectorAll(".back-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -2428,29 +2418,16 @@ fabNew.addEventListener("click", () => newVideoBtn.click());
 // ==================== Mobil sekmeler ====================
 // Masaüstünde üç bölüm alt alta görünür; bu sekme mantığı yalnızca küçük ekranda (style.css) etkili olur.
 // ==================== Akordiyon (ana sayfa bölümleri) ====================
-// Üç bölüm (İzleme, Kaynaklar, İşlenmiş Videolar) açılır/kapanır. Varsayılan kapalı; açık/kapalı durum tarayıcıda hatırlanır.
-const ACC_KEY = "dav_acc_open";
+// Üç bölüm (İzleme, Kaynaklar, İşlenmiş Videolar) açılır/kapanır. Her sayfa açılışında kapalı başlar; durum tarayıcıda saklanmaz.
 const accEls = {
   playlist: document.getElementById("acc-playlist"),
   sources: document.getElementById("acc-sources"),
   outputs: document.getElementById("acc-outputs"),
 };
 
-function loadAccState() {
-  try { return JSON.parse(localStorage.getItem(ACC_KEY) || "{}"); } catch (e) { return {}; }
-}
-
-function saveAccState() {
-  const st = {};
-  for (const k in accEls) st[k] = accEls[k].open;
-  try { localStorage.setItem(ACC_KEY, JSON.stringify(st)); } catch (e) { /* depolama kapalıysa yok say */ }
-}
-
-// Bölümler her sayfa açılışında kapalı başlar.
 for (const k in accEls) {
   accEls[k].open = false;
   accEls[k].addEventListener("toggle", () => {
-    saveAccState();
     if (k === "playlist") updateMiniPlayer();
   });
 }

@@ -2,14 +2,12 @@
 
 ## 🔜 Sıradaki
 
-- [ ] 2026-11-24 🔴 Commit ve push: CLAUDE.md'de listelenen commit edilmemiş değişiklikler (kullanıcı onayı bekleniyor; repo public, önce hassas bilgi kontrolü).
 - [ ] 2026-11-24 Tarayıcıda doğrulama (gerçek kullanım): metne dök ve "⬆ Öne al", Metinler bölümünde .mp3 indirme, Ezber listeleri (ekleme, düzenleme, CSV içe/dışa aktarım, seslendirme), "Yalnızca ses (MP3)" modu, İşlenmiş videolarda "Ses" filtresi, ⋯ menüsünün sol kenarda açılması.
-- [ ] 2026-11-24 Gece çalışması: ilk gerçek gece çalışmasının sonucunu kontrol et (01:00 TR). Kuyrukta bekleyen işlerin kaçının bittiğini `Metin işleri` panelinden gör.
 - [ ] 2026-11-24 Çeviri kalitesi: tek kelime karşılıkları bazen birden çok ya da tekrarlı çıkıyor. Düzenleme (ezber listesinde) var; ileride sözlük ya da bağlamlı çeviri değerlendirilebilir.
 - [ ] 2026-11-24 Gerçek model MP3 girdisiyle henüz uçtan uca test edilmedi (yerelde sahte model ile test edildi; ses çıkarma adımı WAV ürettiği için girdi biçimi aynı).
-- [ ] 2026-10-24 🐞 `static/app.js` `TODO(kontrol)` maddeleri koddan kalktı ama düzeltmeler doğrulanmadı: `formatDuration` 59,5 sn üstünde "0:60" çıkarabilir; `parseInt(...) || 18` ve `parseFloat(...) || 1.0` kalıbı 0 değerini varsayılana çevirir (CRF 0 girilemez); `startInlineRename` ve `deleteItem` sunucu hatasını kontrol etmez.
-- [ ] Eski dosya temizliği: `uploads/` ve `outputs/` için yaş/kota bazlı temizlik (2026-10-25: `uploads/` 877 MB, temizlik kodu yok). Metin ve MP3 önbellekleri de bu kapsama girsin.
-- [ ] `app.py_v1`'i repodan kaldır.
+- [ ] Eski dosya temizliği: `uploads/` ve `outputs/` için yaş/kota bazlı temizlik (2026-11-27 ölçümü: `uploads/` 23 MB / 30 dosya, `outputs/` 258 MB / 80 dosya; temizlik kodu yok). Metin ve MP3 önbellekleri de bu kapsama girsin.
+- [ ] Docker `dav-web` ve `dav-transcribe` log sınırı (`docker-compose.yml` içinde `logging` ayarı yok; `json-file` sınırsız büyür).
+- [ ] `venv/` (sunucuda 23 MB) pasif `dav-web.service` için kalıntı; onay verilirse sunucudan kaldırılabilir.
 - [ ] Sunucu: `deploy/dav-transcribe.*` dosyaları repoda; canlıda `/etc/systemd/system/` altına kopyalanıp etkinleştirildi (2026-11-23). Repodaki değişiklikler canlıdakiyle aynı tutulmalı.
 
 ## 🚧 Devam Eden
@@ -18,6 +16,10 @@ _(şu anda boş)_
 
 ## ✅ Tamamlanan
 
+- [x] 2026-11-27 — Repo temizliği: `app.py_v1` kaldırıldı (`.dockerignore` ve CLAUDE.md güncellendi); kullanılmayan `goBack`, `loadAccState`, `saveAccState` (ve `dav_acc_open` localStorage kaydı) ile `.lib-delete-btn`, `.pl-box`, `.sec-head`, `.sec-title`, `.step-tc` CSS kuralları silindi.
+- [x] 2026-11-27 — `TODO(kontrol)` maddeleri kodda kontrol edildi: `formatDuration` önce yuvarlıyor (0:60 oluşmaz), CRF `Number.isNaN` ile doğru okunuyor (0 girilebilir), `deleteItem` ve `startInlineRename` `res.ok` kontrol ediyor. Kod incelemesiyle doğrulandı; tarayıcıda test edilmedi.
+- [x] 2026-11-27 — Gece çalışması doğrulandı: 25 Kasım gecesi kuyruktaki 13 iş 01:00–04:19 arasında tamamlandı; 26–27 Kasım geceleri kuyruk boş çıktı. Kuyrukta bekleyen iş yok.
+- [x] 2026-11-24 — Commit ve push: `3bd6334` (`origin/main`).
 - [x] 2026-11-24 — Öncelik: bekleyen metin işi "⬆ Öne al" ile sıranın başına alınır (`priority` sütunu, işçi `priority DESC` ile alır).
 - [x] 2026-11-24 — Metinler bölümü: tamamlanmış metinler; .txt, .srt, .mp3 indirme; arama. MP3 ilk istekte üretilir ve saklanır; video silinince dosyalar da silinir.
 - [x] 2026-11-24 — Yalnızca ses (MP3) çıktı modu: görüntü ayarları pasif, ses kbps 64/96/128/192 (varsayılan 128), kütüphanede "ses" etiketi, `.mp3` indirme.

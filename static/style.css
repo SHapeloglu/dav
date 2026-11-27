@@ -153,18 +153,6 @@ header h1 .accent { color: var(--orange); }
 
 .step.active, .step.done { opacity: 1; }
 
-/* Adım zaman kodu (timecode) yazısı: mono yazı, soluk gri. Aktif ve tamamlanan adımlarda renk değişir. */
-.step-tc {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--muted-dim);
-  letter-spacing: 0.03em;
-}
-
-.step.active .step-tc { color: var(--orange); }
-.step.done .step-tc { color: var(--teal); }
-
 .step-label {
   font-size: 0.76rem;
   color: var(--muted);
@@ -286,17 +274,6 @@ details.acc[open] > summary .acc-chev::before { transform: rotate(90deg); }
 .acc-tools .hint { margin: 0; }
 .acc-body .pl-controls { margin-top: 4px; }
 
-/* Bölüm başlığı satırı: başlık solda, sıralama seçici sağda. Dar ekranda alt satıra geçer. */
-.sec-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 10px 14px;
-  flex-wrap: wrap;
-  margin: 28px 0 12px;
-}
-.sec-head h3 { margin: 0; }
-.card h3.sec-title { border-left-color: var(--sec, var(--teal)); }
 
 /* Başlıktaki sayı rozeti: bölüm renginde küçük hap. Sayı yoksa (0) hiç görünmez. */
 .sec-count {
@@ -528,12 +505,6 @@ select {
   font-size: 0.82rem;
 }
 
-/* Sil düğmesi üzerine gelince kırmızı kenarlık ve yazı (tehlikeli eylem uyarısı). */
-.lib-delete-btn:hover {
-  border-color: var(--red);
-  color: var(--red);
-}
-
 /* ==================== Vizör (video preview) ==================== */
 /* Vizör (video önizleme) kutusu: siyah zemin, en fazla 720 piksel, kenarlık. */
 #video-wrap, #trim-video-wrap {
@@ -610,7 +581,6 @@ select {
 #result-wrap { margin-top: 16px; }
 
 /* İzleme listesi: ana sayfanın en üstünde, oynatıcı ve sıralı liste. */
-.pl-box { margin-bottom: 24px; }
 .pl-video {
   display: block;
   width: 100%;
