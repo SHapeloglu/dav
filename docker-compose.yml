@@ -20,6 +20,12 @@ services:
       - ./models/translate:/models/translate:ro
     # Bellek üst sınırı 1 GB (video dönüştürme ve çeviri modeli bellek kullanır; model ~230 MB).
     mem_limit: 1g
+    # Log sınırı: json-file sınırsız büyüdüğü için dönen dosya (10 MB x 3).
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   # Gece metin çıkarma işçisi. Yalnız 'transcribe' profiliyle çalışır (docker compose up ile başlamaz).
   # Gece zamanlayıcısı (deploy/dav-transcribe.timer) çalıştırır: docker compose --profile transcribe run --rm transcribe
