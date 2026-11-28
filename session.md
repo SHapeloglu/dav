@@ -4,8 +4,8 @@
 
 ## 2026-11-28
 **Yapılanlar:** `cbd1829` (ölü kod ve `app.py_v1` temizliği) ve `d5fefb6` (dav-web log sınırı) push edildi. Tek kelime çevirisi açgözlü çözümlemeye alındı (`729998f`), sunucuda `app.py` yedeklenip güncellendi, `dav-web` imajı yeniden derlendi ve konteyner yeniden başlatıldı; `http://127.0.0.1:8001/` 200. Canlı test: `lantern` → `fener` (yeni), önbellekteki `house`, `run`, `leave` eski değerleri koruyor.
-**Kararlar / neden:** Tek kelimede ışın araması yerine açgözlü çözümleme (tek karşılık, tekrar yok). Kaynak kelime aynen dönerse (`run`) ışın araması ile en fazla 3 alternatif. Önbellek temizlenmedi; eski değerler kalıyor, onay bekleniyor.
-**Açık sorunlar:** Önbellekteki eski kelime çevirileri. Cümle çevirisinde tekrar ("..."). `leave` → `izne` zayıf. Tarayıcı doğrulaması (kullanıcıda). `venv/` ve log kararı tamamlanmadı. `3cf5465` push'landı; `task.md`/`session.md` bu günkü değişiklikler yerelde.
+**Kararlar / neden:** Tek kelimede ışın araması yerine açgözlü çözümleme (tek karşılık, tekrar yok). Kaynak kelime aynen dönerse (`run`) ışın araması ile en fazla 3 alternatif. Önbellek temizlendi (kullanıcı onayıyla; `translations` 1516 satır, yedek `/root/dav_backup/translations.20261128-100654.sql`). `sentence_translations` (28 satır) dokunulmadı. Canlı kontrol: `house`→`ev`, `run`→`koşmak / koşu / koş`, `leave`→`izne`, `book`→`kitap`.
+**Açık sorunlar:** Cümle çevirisinde tekrar ("..."). `leave` → `izne` zayıf. Tarayıcı doğrulaması (kullanıcıda). `venv/` ve log kararı tamamlanmadı. `3cf5465` push'landı; `task.md`/`session.md` bu günkü değişiklikler yerelde.
 **Sıradaki adım:** Önbellek temizliği onayı; cümle çevirisinde tekrar düzeltmesi.
 
 
