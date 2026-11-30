@@ -8,7 +8,7 @@
 **Açık sorunlar:** Cümle çevirisinde tekrar ("..."). `leave` → `izne` zayıf. Tarayıcı doğrulaması (kullanıcıda). `venv/` ve log kararı tamamlanmadı. `3cf5465` push'landı; `task.md`/`session.md` bu günkü değişiklikler yerelde.
 **Sıradaki adım:** Önbellek temizliği onayı; cümle çevirisinde tekrar düzeltmesi.
 
-**Ek (2026-11-30):** Cümle çevirisi tekrar düzeltmesi yerelde yapıldı (`translate_many`, `_clean_sentence_output`): decode uzunluğu 2×kaynak, çıktı kaynak cümle sayısıyla kırpılıyor, aynen tekrar eden cümleler atılıyor. Yerel gerçek model testinde "The weather is nice today." → "Bugün hava güzel, bugün hava çok güzel..." Sunucuya henüz alınmadı (onay bekleniyor).
+**Ek (2026-11-30):** Cümle çevirisi tekrar düzeltmesi yerelde yapıldı (`translate_many`, `_clean_sentence_output`): decode uzunluğu 2×kaynak, çıktı kaynak cümle sayısıyla kırpılıyor, aynen tekrar eden cümleler atılıyor. Yerel gerçek model testinde "The weather is nice today." → "Bugün hava güzel, bugün hava çok güzel..." Sunucuya alındı: `app.py` yedeği `/root/dav_backup/app.py.20261130-102530`, imaj yeniden derlendi, `dav-web` başlatıldı, `127.0.0.1:8001` 200. Canlı test: "The weather is nice today." → "Bugün hava güzel, bugün hava çok güzel...". Eski döngülü 28 `sentence_translations` satırı önbellekte duruyor (silinmedi, onay bekleniyor).
 
 
 ## 2026-11-27
