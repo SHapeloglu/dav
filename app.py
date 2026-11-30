@@ -1814,9 +1814,38 @@ def translate_many(texts, sentence):
     return [p[:80] for p in picks]
 
 
+# Sık kullanılan kelimeler için elle düzeltilmiş karşılıklar. Model bağlamsız tek kelimede yanlış anlamı
+# (ör. leave → izne), boş ya da bozuk çıktıyı (ör. place → placeplace) seçebiliyor. Bunlar önbellekten önce uygulanır.
+WORD_OVERRIDES = {
+    "bat": "yarasa / sopa", "bear": "ayı / taşımak / dayanmak", "bow": "yay / eğil", "change": "değişiklik / değiştir / bozuk para",
+    "close": "yakın / kapat", "case": "dava / durum / kutu", "court": "mahkeme / saha", "count": "say / sayım",
+    "draw": "çiz / beraberlik", "drop": "damla / düşür", "fall": "düş / sonbahar", "feel": "hisset / dokun",
+    "fine": "iyi / ceza / ince", "fire": "ateş / yangın / kov", "fly": "uç / sinek", "form": "form / biçim",
+    "free": "ücretsiz / özgür / boş", "game": "oyun", "get": "al / getir", "grade": "not / sınıf",
+    "hard": "sert / zor", "hold": "tut", "kind": "tür / nazik", "land": "kara / iniş",
+    "last": "son / sürmek", "lay": "koy / yat", "lead": "önder / kurşun", "leave": "ayrıl / bırak / izin",
+    "left": "sol / ayrıldı", "lend": "ödünç ver", "lie": "yalan / yat", "light": "ışık / hafif",
+    "lock": "kilit / kilitle", "make": "yap", "mark": "işaret / not / leke", "match": "maç / eşleşmek / kibrit",
+    "mean": "demek / ortalama", "miss": "özle / kaçır", "model": "model", "net": "ağ / net",
+    "order": "sipariş / düzen / emir", "park": "park", "pass": "geç / pas", "pick": "seç / topla",
+    "pitch": "saha / perde", "place": "yer", "point": "nokta / puan / işaret", "pound": "sterlin / libre / dövmek",
+    "present": "şimdiki / hediye / sunmak", "press": "bas / basın", "rate": "oran / hız", "record": "kayıt / rekor",
+    "right": "doğru / sağ / hak", "ring": "yüzük / zil", "rest": "dinlen / kalan", "roll": "rulo / yuvarla",
+    "row": "sıra / kürek", "scale": "ölçek / terazi", "score": "skor / puan / gol", "sense": "duyu / anlam",
+    "set": "koy / ayarla", "shed": "kulübe / dök", "shot": "atış / çekim / fotoğraf", "sign": "işaret / imza",
+    "skin": "cilt / deri", "sound": "ses / sağlam", "spot": "yer / leke / nokta", "stand": "dur / ayağa kalk",
+    "state": "devlet / durum", "stick": "sopa / yapıştır", "stock": "stok / hisse", "strike": "grev / vur",
+    "suit": "takım / dava / uygun", "tear": "yırt / gözyaşı", "tie": "kravat / bağla / beraberlik", "train": "tren / eğit",
+    "trial": "deneme / duruşma", "tune": "melodi / ayarla", "wage": "ücret", "watch": "izle / saat",
+    "wave": "dalga / el sallamak", "well": "iyi / kuyu", "wind": "rüzgar / sar", "content": "içerik / memnun",
+    "date": "tarih / randevu", "live": "canlı / yaşa", "object": "nesne / itiraz et",
+}
+
+
 @app.route("/api/translate/words", methods=["POST"])
 def translate_words():
-    """Kelime listesini Türkçeye çevirir. Önbellekte olanlar tekrar çevrilmez. Geçersiz ya da çok fazla kelime kabul edilmez (en fazla TR_MAX_WORDS)."""
+    """Kelime listesini Türkçeye çevirir. Önbellekte olanlar tekrar çevrilmez. Geçersiz ya da çok fazla kelime kabul edilmez (en fazla TR_MAX_WORDS).
+    WORD_OVERRIDES'taki kelimeler önce elle düzeltilmiş karşılıkla eşleşir ve önbellek buna göre güncellenir."""
     raw = (request.get_json(force=True) or {}).get("words") or []
     words = []
     for w in raw:
@@ -1829,6 +1858,11 @@ def translate_words():
     try:
         marks = ",".join("?" * len(words))
         cached = {r["src"]: r["tr"] for r in conn.execute(f"SELECT src, tr FROM translations WHERE src IN ({marks})", words).fetchall()}
+        for w in words:
+            if w in WORD_OVERRIDES and cached.get(w) != WORD_OVERRIDES[w]:
+                cached[w] = WORD_OVERRIDES[w]
+                conn.execute("INSERT OR REPLACE INTO translations (src, tr) VALUES (?, ?)", (w, cached[w]))
+        conn.commit()
         missing = [w for w in words if w not in cached]
         if missing:
             try:
