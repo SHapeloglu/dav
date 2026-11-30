@@ -22,7 +22,7 @@ import shutil
 import sqlite3
 import subprocess
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from flask import Flask, Response, jsonify, render_template, request, send_from_directory
 
@@ -128,6 +128,16 @@ def db_init():
                 video_id TEXT,
                 time_sec REAL,
                 added_at TEXT NOT NULL,
+                PRIMARY KEY (list_id, word)
+            )
+        """)
+        # Ezber çalışma ilerlemesi: kelime başına kutu (0-4) ve bir sonraki tekrar zamanı (yerel saat, ISO).
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS vocab_review (
+                list_id TEXT NOT NULL,
+                word TEXT NOT NULL,
+                box INTEGER NOT NULL DEFAULT 0,
+                next_due TEXT NOT NULL,
                 PRIMARY KEY (list_id, word)
             )
         """)
@@ -1374,6 +1384,7 @@ def vocab_list_delete():
         if not _vocab_list_exists(conn, list_id):
             return jsonify({"error": "Liste bulunamadı."}), 404
         conn.execute("DELETE FROM vocab_items WHERE list_id = ?", (list_id,))
+        conn.execute("DELETE FROM vocab_review WHERE list_id = ?", (list_id,))
         conn.execute("DELETE FROM vocab_lists WHERE id = ?", (list_id,))
         conn.commit()
     finally:
@@ -1460,6 +1471,7 @@ def vocab_item_remove():
     conn = db_conn()
     try:
         conn.execute("DELETE FROM vocab_items WHERE list_id = ? AND word = ?", (data.get("list_id"), data.get("word")))
+        conn.execute("DELETE FROM vocab_review WHERE list_id = ? AND word = ?", (data.get("list_id"), data.get("word")))
         conn.commit()
     finally:
         conn.close()
@@ -1483,6 +1495,73 @@ def vocab_item_update():
     if not cur.rowcount:
         return jsonify({"error": "Kelime bulunamadı."}), 404
     return jsonify({"word": data.get("word"), "tr": tr})
+
+
+# Ezber çalışma modu (Leitner kutuları): kutu n'deki kelime REVIEW_INTERVAL_DAYS[n] gün sonra yeniden sorulur.
+REVIEW_INTERVAL_DAYS = [0, 1, 3, 7, 14]
+REVIEW_SESSION_MAX = 30
+
+
+@app.route("/api/vocab/review")
+def vocab_review():
+    """Çalışılacak kelimeleri döndürür: hiç çalışılmamış ya da tekrar zamanı gelmiş olanlar. Düşük kutudakiler önce gelir (en fazla 30)."""
+    list_id = request.args.get("list_id")
+    conn = db_conn()
+    try:
+        if not _vocab_list_exists(conn, list_id):
+            return jsonify({"error": "Liste bulunamadı."}), 404
+        now = datetime.now().isoformat(timespec="seconds")
+        due_where = """FROM vocab_items i LEFT JOIN vocab_review r ON r.list_id = i.list_id AND r.word = i.word
+                       WHERE i.list_id = ? AND (r.word IS NULL OR r.next_due <= ?)"""
+        rows = conn.execute(
+            f"""SELECT i.word, i.tr, i.example_en, i.example_tr, COALESCE(r.box, 0) AS box {due_where}
+                ORDER BY COALESCE(r.box, 0), i.added_at, i.word LIMIT ?""",
+            (list_id, now, REVIEW_SESSION_MAX),
+        ).fetchall()
+        due_total = conn.execute(f"SELECT COUNT(*) {due_where}", (list_id, now)).fetchone()[0]
+    finally:
+        conn.close()
+    return jsonify({"items": [dict(r) for r in rows], "due_total": due_total})
+
+
+@app.route("/api/vocab/review/answer", methods=["POST"])
+def vocab_review_answer():
+    """Bir kelimenin cevabını kaydeder. Bildiyse kutusu bir artar (en yüksek kutuda kalır); bilmediyse kutu 0'a döner ve hemen tekrar sorulur."""
+    data = request.get_json(force=True) or {}
+    list_id, word = data.get("list_id"), data.get("word")
+    conn = db_conn()
+    try:
+        if not _vocab_list_exists(conn, list_id):
+            return jsonify({"error": "Liste bulunamadı."}), 404
+        if not conn.execute("SELECT 1 FROM vocab_items WHERE list_id = ? AND word = ?", (list_id, word)).fetchone():
+            return jsonify({"error": "Kelime bulunamadı."}), 404
+        row = conn.execute("SELECT box FROM vocab_review WHERE list_id = ? AND word = ?", (list_id, word)).fetchone()
+        box = (row["box"] if row else 0)
+        box = min(box + 1, len(REVIEW_INTERVAL_DAYS) - 1) if data.get("known") else 0
+        due = datetime.now() + timedelta(days=REVIEW_INTERVAL_DAYS[box])
+        conn.execute(
+            "INSERT OR REPLACE INTO vocab_review (list_id, word, box, next_due) VALUES (?, ?, ?, ?)",
+            (list_id, word, box, due.isoformat(timespec="seconds")),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    return jsonify({"word": word, "box": box})
+
+
+@app.route("/api/vocab/review/reset", methods=["POST"])
+def vocab_review_reset():
+    """Listenin çalışma ilerlemesini sıfırlar; tüm kelimeler yeniden 'yeni' sayılır."""
+    list_id = (request.get_json(force=True) or {}).get("list_id")
+    conn = db_conn()
+    try:
+        if not _vocab_list_exists(conn, list_id):
+            return jsonify({"error": "Liste bulunamadı."}), 404
+        conn.execute("DELETE FROM vocab_review WHERE list_id = ?", (list_id,))
+        conn.commit()
+    finally:
+        conn.close()
+    return jsonify({"list_id": list_id, "reset": True})
 
 
 @app.route("/api/vocab/export")

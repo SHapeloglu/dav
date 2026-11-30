@@ -16,6 +16,8 @@ _(şu anda boş)_
 
 ## ✅ Tamamlanan
 
+- [x] 2026-11-30 — Ezber çalışma modu (yerel): "▶ Çalış" ile tekrar zamanı gelen kelimeler kart olarak sorulur ("Göster", "Bildim", "Bilmiyorum"). Leitner kutuları 0/1/3/7/14 gün (`vocab_review`). Liste/kelime silinince ilerleme de silinir. "İlerlemeyi sıfırla" düğmesi. Uç noktalar Flask test istemcisiyle doğrulandı; tarayıcıda tıklama henüz denenmedi; canlıya alınmadı.
+
 - [x] 2026-11-27 — Repo temizliği: `app.py_v1` kaldırıldı (`.dockerignore` ve CLAUDE.md güncellendi); kullanılmayan `goBack`, `loadAccState`, `saveAccState` (ve `dav_acc_open` localStorage kaydı) ile `.lib-delete-btn`, `.pl-box`, `.sec-head`, `.sec-title`, `.step-tc` CSS kuralları silindi.
 - [x] 2026-11-27 — `TODO(kontrol)` maddeleri kodda kontrol edildi: `formatDuration` önce yuvarlıyor (0:60 oluşmaz), CRF `Number.isNaN` ile doğru okunuyor (0 girilebilir), `deleteItem` ve `startInlineRename` `res.ok` kontrol ediyor. Kod incelemesiyle doğrulandı; tarayıcıda test edilmedi.
 - [x] 2026-11-27 — `dav-web` log sınırı (10 MB x 3) `docker-compose.yml`'e eklendi (`d5fefb6`), sunucuda uygulandı; konteyner yeniden oluşturuldu, `http://127.0.0.1:8001/` 200 döndü. Eski compose yedeği `/root/dav_backup/` altında. `transcribe` servisi `run --rm` ile çalıştığı için eklenmedi.

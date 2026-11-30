@@ -1052,3 +1052,13 @@ button.danger:hover { background: rgba(255, 85, 102, 0.12); }
 /* Metinler bölümü: indirme bağlantıları yan yana. */
 .dl-links a { margin-right: 12px; white-space: nowrap; }
 .transcripts-table td, .transcripts-table th { vertical-align: middle; }
+
+/* Ezber çalışma modu */
+.vocab-study { border: 1px solid #ddd; border-radius: 8px; padding: 12px; margin: 8px 0; }
+.study-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.study-card { text-align: center; padding: 16px 8px; }
+.study-word { font-size: 1.6rem; font-weight: 600; margin-bottom: 8px; }
+.study-answer { margin: 8px 0 12px; }
+.study-tr { font-size: 1.2rem; margin-bottom: 6px; }
+.study-actions { display: flex; justify-content: center; gap: 12px; }
+.study-done { font-size: 1.05rem; margin: 8px 0; }

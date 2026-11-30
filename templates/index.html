@@ -57,6 +57,8 @@
             <select id="vocab-list-select" class="sort-select" aria-label="Ezber listesi seç"></select>
             <button type="button" id="vocab-new-btn">+ Yeni liste</button>
             <button type="button" id="vocab-delete-btn" class="danger">Listeyi sil</button>
+            <button type="button" id="vocab-study-btn" aria-label="Ezber çalışmasını başlat">▶ Çalış</button>
+            <button type="button" id="vocab-reset-btn" aria-label="Çalışma ilerlemesini sıfırla">İlerlemeyi sıfırla</button>
             <a id="vocab-export" class="vocab-link" href="#" download>⬇ CSV indir</a>
             <label class="vocab-import">Seslendirme hızı
               <select id="tts-rate" class="sort-select" aria-label="Seslendirme hızı">
@@ -72,6 +74,7 @@
               <input type="file" id="vocab-import-input" accept=".csv,text/csv" aria-label="CSV dosyası seç">
             </label>
           </div>
+          <div id="vocab-study" class="vocab-study hidden" aria-live="polite"></div>
           <div class="vocab-table-wrap">
             <table class="words-table vocab-table">
               <thead>

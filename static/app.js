@@ -748,6 +748,9 @@ const vocabPanel = document.getElementById("acc-vocab");
 const vocabSel = document.getElementById("vocab-list-select");
 const vocabNewBtn = document.getElementById("vocab-new-btn");
 const vocabDelBtn = document.getElementById("vocab-delete-btn");
+const vocabStudyBtn = document.getElementById("vocab-study-btn");
+const vocabResetBtn = document.getElementById("vocab-reset-btn");
+const vocabStudy = document.getElementById("vocab-study");
 const vocabExport = document.getElementById("vocab-export");
 const vocabImportInput = document.getElementById("vocab-import-input");
 const vocabItemsBody = document.getElementById("vocab-items-body");
@@ -773,6 +776,8 @@ async function loadVocabLists(selectId) {
     else if (keep && lists.some((l) => l.id === keep)) sel.value = keep;
   }
   vocabDelBtn.disabled = lists.length === 0;
+  vocabStudyBtn.disabled = lists.length === 0;
+  vocabResetBtn.disabled = lists.length === 0;
   vocabExport.classList.toggle("hidden", lists.length === 0);
   loadVocabItems();
 }
@@ -974,7 +979,7 @@ vocabSelectAll.addEventListener("change", () => {
   updateVocabAddBtn();
 });
 
-vocabSel.addEventListener("change", loadVocabItems);
+vocabSel.addEventListener("change", () => { closeStudy(); loadVocabItems(); });
 
 vocabNewBtn.addEventListener("click", async () => {
   const name = await askText("Yeni ezber listesinin adı", plTranscriptVideoName);
@@ -1005,6 +1010,155 @@ vocabImportInput.addEventListener("change", async () => {
 });
 
 vocabPanel.addEventListener("toggle", () => { if (vocabPanel.open) loadVocabLists(vocabSel.value); });
+
+// ---- Ezber çalışma modu: sunucudaki Leitner kutularına göre tekrar zamanı gelen kelimeler sorulur ----
+let studyListId = "";
+let studyQueue = [];
+let studyKnown = 0;
+
+/** Çalışma alanını kapatır ve oturumu temizler. */
+function closeStudy() {
+  vocabStudy.classList.add("hidden");
+  vocabStudy.innerHTML = "";
+  studyQueue = [];
+}
+
+/** Seçili listenin çalışılacak kelimelerini getirir ve oturumu başlatır. */
+async function startStudy() {
+  const id = vocabSel.value;
+  if (!id) return;
+  const res = await fetch(`/api/vocab/review?list_id=${encodeURIComponent(id)}`);
+  if (!res.ok) { alert("Çalışma başlatılamadı."); return; }
+  const data = await res.json();
+  studyListId = id;
+  studyQueue = data.items || [];
+  studyKnown = 0;
+  vocabStudy.classList.remove("hidden");
+  if (studyQueue.length === 0) {
+    vocabStudy.innerHTML = "";
+    const head = document.createElement("div");
+    head.className = "study-head";
+    const msg = document.createElement("span");
+    msg.className = "hint";
+    msg.textContent = "Şu an çalışılacak kelime yok. Tekrar zamanı gelen kelimeler otomatik olarak görünür.";
+    const close = document.createElement("button");
+    close.type = "button";
+    close.textContent = "Kapat";
+    close.addEventListener("click", closeStudy);
+    head.append(msg, close);
+    vocabStudy.appendChild(head);
+    return;
+  }
+  renderStudyCard();
+}
+
+/** Oturumdaki ilk kelimenin kartını çizer. Önce yalnızca kelime görünür; "Göster" ile karşılık ve örnek açılır. */
+function renderStudyCard() {
+  vocabStudy.innerHTML = "";
+  const head = document.createElement("div");
+  head.className = "study-head";
+  const info = document.createElement("span");
+  info.className = "hint";
+  const close = document.createElement("button");
+  close.type = "button";
+  close.textContent = "Kapat";
+  close.addEventListener("click", closeStudy);
+  head.append(info, close);
+  vocabStudy.appendChild(head);
+
+  if (studyQueue.length === 0) {
+    const done = document.createElement("p");
+    done.className = "study-done";
+    done.textContent = `Çalışma bitti. ${studyKnown} kelimeyi bildiniz.`;
+    const again = document.createElement("button");
+    again.type = "button";
+    again.textContent = "Yeniden başlat";
+    again.addEventListener("click", startStudy);
+    vocabStudy.append(done, again);
+    return;
+  }
+
+  info.textContent = `Kalan: ${studyQueue.length}`;
+  const it = studyQueue[0];
+  const card = document.createElement("div");
+  card.className = "study-card";
+
+  const word = document.createElement("div");
+  word.className = "study-word";
+  word.textContent = it.word;
+  word.appendChild(speakButton(it.word));
+
+  const answer = document.createElement("div");
+  answer.className = "study-answer hidden";
+  const tr = document.createElement("div");
+  tr.className = "study-tr";
+  tr.textContent = it.tr || "—";
+  answer.appendChild(tr);
+  if (it.example_en) {
+    const ex = document.createElement("div");
+    ex.className = "vocab-example";
+    ex.textContent = it.example_en;
+    ex.appendChild(speakButton(it.example_en));
+    answer.appendChild(ex);
+  }
+  if (it.example_tr) {
+    const exTr = document.createElement("div");
+    exTr.className = "vocab-example-tr";
+    exTr.textContent = it.example_tr;
+    answer.appendChild(exTr);
+  }
+
+  const actions = document.createElement("div");
+  actions.className = "study-actions hidden";
+  const knownBtn = document.createElement("button");
+  knownBtn.type = "button";
+  knownBtn.textContent = "Bildim";
+  knownBtn.addEventListener("click", () => studyAnswer(true));
+  const unknownBtn = document.createElement("button");
+  unknownBtn.type = "button";
+  unknownBtn.className = "danger";
+  unknownBtn.textContent = "Bilmiyorum";
+  unknownBtn.addEventListener("click", () => studyAnswer(false));
+  actions.append(knownBtn, unknownBtn);
+
+  const showBtn = document.createElement("button");
+  showBtn.type = "button";
+  showBtn.textContent = "Göster";
+  showBtn.addEventListener("click", () => {
+    answer.classList.remove("hidden");
+    actions.classList.remove("hidden");
+    showBtn.classList.add("hidden");
+  });
+
+  card.append(word, answer, showBtn, actions);
+  vocabStudy.appendChild(card);
+}
+
+/** Cevabı sunucuya kaydeder. Bilinen kelime oturumdan çıkar; bilinmeyen kelime oturum sonuna eklenir. */
+async function studyAnswer(known) {
+  const it = studyQueue[0];
+  if (!it) return;
+  const res = await fetch("/api/vocab/review/answer", {
+    method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ list_id: studyListId, word: it.word, known }),
+  });
+  if (!res.ok) { alert("Cevap kaydedilemedi."); return; }
+  studyQueue.shift();
+  if (known) studyKnown += 1; else studyQueue.push(it);
+  renderStudyCard();
+}
+
+vocabStudyBtn.addEventListener("click", startStudy);
+
+vocabResetBtn.addEventListener("click", async () => {
+  const id = vocabSel.value;
+  if (!id) return;
+  if (!(await askConfirm("Bu listenin çalışma ilerlemesi sıfırlansın mı? Tüm kelimeler yeniden sorulur."))) return;
+  const res = await fetch("/api/vocab/review/reset", {
+    method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ list_id: id }),
+  });
+  if (!res.ok) { alert("Sıfırlanamadı."); return; }
+  closeStudy();
+});
 
 // ==================== Metinler (tamamlanmış metin işleri) ====================
 const transcriptsPanel = document.getElementById("acc-transcripts");
