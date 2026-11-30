@@ -128,6 +128,34 @@ const overlay = document.getElementById("overlay");
 // Kırpma kutusu bu canvas üzerine çizilir. getContext('2d') 2 boyutlu çizim aracını verir.
 const ctx = overlay.getContext("2d");
 
+const frameCaptureBtn = document.getElementById("frame-capture-btn");
+
+/**
+ * Önizlemedeki o anki kareyi (kırpma kutusu ve iyileştirme dahil değil, ham kare) JPEG olarak indirir.
+ * Video yüklü değilse uyarır. Dosya adı kare zamanını içerir: kare_SS-DD-SS.jpg (saat-dakika-saniye).
+ */
+function captureFrame() {
+  if (!video.src || !video.videoWidth) { alert("Önce bir video açın."); return; }
+  const canvas = document.createElement("canvas");
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+  canvas.toBlob((blob) => {
+    if (!blob) { alert("Kare alınamadı."); return; }
+    const t = Math.floor(video.currentTime);
+    const hms = [Math.floor(t / 3600), Math.floor((t % 3600) / 60), t % 60].map((n) => String(n).padStart(2, "0")).join("-");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `kare_${hms}.jpg`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }, "image/jpeg", 0.92);
+}
+
+frameCaptureBtn.addEventListener("click", captureFrame);
+
 const clearSelectionBtn = document.getElementById("clear-selection-btn");
 const selectionInfo = document.getElementById("selection-info");
 

@@ -16,6 +16,8 @@ _(şu anda boş)_
 
 ## ✅ Tamamlanan
 
+- [x] 2026-11-30 — Kare yakalama (yerel): önizlemedeki ham kare tarayıcıda JPEG olarak indirilir (`kare_SS-DD-SS.jpg`). Sunucu değişikliği yok, tarayıcı testinde doğrulandı (2. saniye karesi). Canlıya alınmadı.
+
 - [x] 2026-11-30 — Ezber çalışma modu (yerel): "▶ Çalış" ile tekrar zamanı gelen kelimeler kart olarak sorulur ("Göster", "Bildim", "Bilmiyorum"). Leitner kutuları 0/1/3/7/14 gün (`vocab_review`). Liste/kelime silinince ilerleme de silinir. "İlerlemeyi sıfırla" düğmesi. Uç noktalar Flask test istemcisiyle doğrulandı; tarayıcıda tıklama henüz denenmedi. ✓ 2026-11-30 kullanıcı onayıyla canlıya alındı (yedek `/root/dav_backup/ui-20261130-162653/`); `dav-web` 200, yeni düğmeler sayfada, `vocab_review` tablosu oluştu.
 
 - [x] 2026-11-27 — Repo temizliği: `app.py_v1` kaldırıldı (`.dockerignore` ve CLAUDE.md güncellendi); kullanılmayan `goBack`, `loadAccState`, `saveAccState` (ve `dav_acc_open` localStorage kaydı) ile `.lib-delete-btn`, `.pl-box`, `.sec-head`, `.sec-title`, `.step-tc` CSS kuralları silindi.

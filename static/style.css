@@ -1062,3 +1062,6 @@ button.danger:hover { background: rgba(255, 85, 102, 0.12); }
 .study-tr { font-size: 1.2rem; margin-bottom: 6px; }
 .study-actions { display: flex; justify-content: center; gap: 12px; }
 .study-done { font-size: 1.05rem; margin: 8px 0; }
+
+/* Kare yakalama düğmesi */
+.frame-capture-btn { margin: 8px 0; }
