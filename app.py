@@ -1748,23 +1748,50 @@ def _first_word(text):
     return ""
 
 
+_SENT_SPLIT = re.compile(r"(?<=[.!?])\s+")
+
+
+def _sentence_parts(text):
+    return [p.strip() for p in _SENT_SPLIT.split(text.strip()) if p.strip()]
+
+
+def _sentence_key(s):
+    return re.sub(r"[\W_]+", "", s.lower())
+
+
+def _clean_sentence_output(text, keep):
+    """Model kaynak cümleden fazla cümle üretip döngüye girebiliyor. Çıktıdan yalnızca kaynak cümle sayısı kadar
+    cümle alınır ve aynen tekrarlanan cümleler atılır."""
+    out = []
+    seen = set()
+    for part in _sentence_parts(text.lstrip("- ")):
+        key = _sentence_key(part)
+        if key and key not in seen:
+            seen.add(key)
+            out.append(part)
+    return " ".join(out[:max(1, keep)])
+
+
 def translate_many(texts, sentence):
     """Metin listesini Türkçeye çevirir.
-    sentence=True: cümle (ışın araması, tekrar kontrolü ve uzunluk sınırı ile).
+    sentence=True: cümle. Işın araması ve tekrar cezası kullanılır; çıktı uzunluğu kaynak uzunluğuna göre sınırlanır
+    ve fazla (döngüye giren) cümleler kaynak cümle sayısına göre kırpılır.
     sentence=False: tek kelime. Açgözlü çözümleme tek karşılık verir ve tekrar üretmez. Model kaynak kelimeyi
     olduğu gibi bırakırsa (ör. 'run') ışın araması ile alternatifler (en fazla 3) aranır."""
     st = _translator()
     toks = [st["src"].encode(t, out_type=str) for t in texts]
     if sentence:
-        longest = max((len(x) for x in toks), default=1)
         results = st["t"].translate_batch(
             toks,
             beam_size=4,
             repetition_penalty=1.3,
             no_repeat_ngram_size=3,
-            max_decoding_length=max(12, 3 * longest),
+            max_decoding_length=max(12, 2 * max((len(x) for x in toks), default=1)),
         )
-        return [st["tgt"].decode(r.hypotheses[0]).strip() for r in results]
+        return [
+            _clean_sentence_output(st["tgt"].decode(r.hypotheses[0]), len(_sentence_parts(t)))
+            for r, t in zip(results, texts)
+        ]
 
     greedy = st["t"].translate_batch(toks, beam_size=1, max_decoding_length=4)
     picks = [_first_word(st["tgt"].decode(r.hypotheses[0])) for r in greedy]

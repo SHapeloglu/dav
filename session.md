@@ -8,6 +8,8 @@
 **Açık sorunlar:** Cümle çevirisinde tekrar ("..."). `leave` → `izne` zayıf. Tarayıcı doğrulaması (kullanıcıda). `venv/` ve log kararı tamamlanmadı. `3cf5465` push'landı; `task.md`/`session.md` bu günkü değişiklikler yerelde.
 **Sıradaki adım:** Önbellek temizliği onayı; cümle çevirisinde tekrar düzeltmesi.
 
+**Ek (2026-11-30):** Cümle çevirisi tekrar düzeltmesi yerelde yapıldı (`translate_many`, `_clean_sentence_output`): decode uzunluğu 2×kaynak, çıktı kaynak cümle sayısıyla kırpılıyor, aynen tekrar eden cümleler atılıyor. Yerel gerçek model testinde "The weather is nice today." → "Bugün hava güzel, bugün hava çok güzel..." Sunucuya henüz alınmadı (onay bekleniyor).
+
 
 ## 2026-11-27
 **Yapılanlar:** Sunucu incelemesi (salt okunur): DAV klasöründe 500 MB üstü dosya yok (en büyük 34 MB). Ölçüm: `uploads/` 23 MB, `outputs/` 258 MB, `models/` 695 MB, `venv/` 23 MB. Etiketsiz `0b0fe474be67` imajının `bist-tahmin` projesine ait olduğu belirlendi (DAV değil, silinmedi). Gece işçisi kontrolü: 25 Kasım gecesi 13 iş tamamlandı, sonraki geceler kuyruk boş. Repo temizliği: `app.py_v1` kaldırıldı; kullanılmayan `goBack`, `loadAccState`, `saveAccState` ve `dav_acc_open` kaydı, beş ölü CSS kuralı silindi. TODO(kontrol) maddeleri kodda doğrulandı.
